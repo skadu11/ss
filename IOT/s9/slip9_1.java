@@ -1,0 +1,198 @@
+Q.1 Design simple HR Application using Spring Framework [15 M]
+Step 1: Set Up Spring Boot Project
+Create a Spring Boot project using Spring Initializr or your IDE and include these dependencies:
+ Spring Web
+ Spring Data JPA
+ H2 Database
+ Thymeleaf
+Step 2: Define the Project Structure
+The structure could look like this:
+css
+Copy code
+src/main/java
+└── com
+└── example
+└── hrapp
+├── controller
+│ └── EmployeeController.java
+├── model
+│ └── Employee.java
+├── repository
+│ └── EmployeeRepository.java
+├── service
+│ └── EmployeeService.java
+├── HrApplication.java
+src/main/resources
+└── templates
+├── employees.html
+├── add_employee.html
+└── edit_employee.html
+application.properties
+Step 3: Create the Model
+Define an Employee entity with fields for ID, name, department, and email.
+java
+Copy code
+package com.example.hrapp.model;
+import javax.persistence.*;
+@Entity
+public class Employee {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+private String name;
+private String department;
+private String email;
+// Getters and setters
+}
+Step 4: Create Repository Interface
+Define an interface EmployeeRepository that extends JpaRepository.
+java
+Copy code
+package com.example.hrapp.repository;
+import com.example.hrapp.model.Employee;
+import org.springframework.data.jpa.repository.JpaRepository;
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
+}
+Step 5: Create Service Class
+The EmployeeService will handle the business logic and communicate with the repository.
+java
+Copy code
+package com.example.hrapp.service;
+import com.example.hrapp.model.Employee;
+import com.example.hrapp.repository.EmployeeRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+@Service
+public class EmployeeService {
+@Autowired
+private EmployeeRepository employeeRepository;
+public List<Employee> getAllEmployees() {
+return employeeRepository.findAll();
+}
+public Employee getEmployeeById(Long id) {
+return employeeRepository.findById(id).orElse(null);
+}
+public Employee saveEmployee(Employee employee) {
+return employeeRepository.save(employee);
+}
+public void deleteEmployee(Long id) {
+employeeRepository.deleteById(id);
+}
+}
+Step 6: Create Controller
+The EmployeeController will handle HTTP requests and direct to appropriate views.
+java
+Copy code
+package com.example.hrapp.controller;
+import com.example.hrapp.model.Employee;
+import com.example.hrapp.service.EmployeeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+@Controller
+@RequestMapping("/employees")
+public class EmployeeController {
+@Autowired
+private EmployeeService employeeService;
+@GetMapping
+public String getAllEmployees(Model model) {
+model.addAttribute("employees", employeeService.getAllEmployees());
+return "employees";
+}
+@GetMapping("/add")
+public String addEmployeeForm(Model model) {
+model.addAttribute("employee", new Employee());
+return "add_employee";
+}
+@PostMapping("/save")
+public String saveEmployee(@ModelAttribute Employee employee) {
+employeeService.saveEmployee(employee);
+return "redirect:/employees";
+}
+@GetMapping("/edit/{id}")
+public String editEmployeeForm(@PathVariable Long id, Model model) {
+model.addAttribute("employee", employeeService.getEmployeeById(id));
+return "edit_employee";
+}
+@PostMapping("/update/{id}")
+public String updateEmployee(@PathVariable Long id, @ModelAttribute
+Employee employee) {
+employee.setId(id);
+employeeService.saveEmployee(employee);
+return "redirect:/employees";
+}
+@GetMapping("/delete/{id}")
+public String deleteEmployee(@PathVariable Long id) {
+employeeService.deleteEmployee(id);
+return "redirect:/employees";
+}
+}
+Step 7: Configure H2 Database (application.properties)
+properties
+Copy code
+# application.properties
+spring.datasource.url=jdbc:h2:mem:testdb
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=password
+spring.h2.console.enabled=true
+spring.jpa.hibernate.ddl-auto=update
+Step 8: Create Thymeleaf Templates
+employees.html - Display List of Employees
+html
+Copy code
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Employees</title>
+</head>
+<body>
+<h2>Employee List</h2>
+<a href="/employees/add">Add Employee</a>
+<table border="1">
+<tr>
+<th>ID</th><th>Name</th><th>Department</th><th>Email</th><th>Actions</th>
+</tr>
+<tr th:each="employee : ${employees}">
+<td th:text="${employee.id}"></td>
+<td th:text="${employee.name}"></td>
+<td th:text="${employee.department}"></td>
+<td th:text="${employee.email}"></td>
+<td>
+<a
+th:href="@{/employees/edit/{id}(id=${employee.id})}">Edit</a> |
+<a
+th:href="@{/employees/delete/{id}(id=${employee.id})}">Delete</a>
+</td>
+</tr>
+</table>
+</body>
+</html>
+add_employee.html - Add Employee Form
+html
+Copy code
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Add Employee</title>
+</head>
+<body>
+<h2>Add Employee</h2>
+<form th:action="@{/employees/save}" th:object="${employee}"
+method="post">
+<label>Name:</label><input type="text" th:field="*{name}" /><br/>
+<label>Department:</label><input type="text" th:field="*{department}"
+/><br/>
+<label>Email:</label><input type="text" th:field="*{email}" /><br/>
+<button type="submit">Save</button>
+</form>
+</body>
+</html>
+edit_employee.html - Edit Employee Form
+Similar to add_employee.html, but with fields pre-filled using employee data.
+Step 9: Run the Application
+Run the Spring Boot application and open the browser
+at http://localhost:8080/employees to see the list of employees and perform CRUD
+operations.

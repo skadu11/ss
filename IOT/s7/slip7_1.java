@@ -1,0 +1,220 @@
+Q.1 Write a Java Program to implement undo command to test Ceiling fan. [15 M]
+Steps
+1. Define a Command interface with execute() and undo() methods.
+2. Create a CeilingFan receiver class that has various speed settings and an off state.
+3. Implement concrete command classes
+(CeilingFanLowCommand, CeilingFanMediumCommand, CeilingFanHighCommand, Ceil
+ingFanOffCommand) to set different fan speeds.
+4. Each command will store the previous speed of the fan, allowing the undo method to
+revert to the previous state.
+5. Test the functionality by changing fan speeds and using the undo feature.
+Code Implementation
+Step 1: Command Interface
+java
+Copy code
+// Command interface
+interface Command {
+void execute();
+void undo();
+}
+Step 2: CeilingFan Receiver Class
+The CeilingFan class will have methods to set different speeds and a variable to keep track of
+its current speed.
+java
+Copy code
+// Receiver class: CeilingFan
+class CeilingFan {
+public static final int HIGH = 3;
+public static final int MEDIUM = 2;
+public static final int LOW = 1;
+public static final int OFF = 0;
+private int speed;
+public CeilingFan() {
+speed = OFF;
+}
+public void high() {
+speed = HIGH;
+System.out.println("Ceiling fan is on high");
+}
+public void medium() {
+speed = MEDIUM;
+System.out.println("Ceiling fan is on medium");
+}
+public void low() {
+speed = LOW;
+System.out.println("Ceiling fan is on low");
+}
+public void off() {
+speed = OFF;
+System.out.println("Ceiling fan is off");
+}
+public int getSpeed() {
+return speed;
+}
+}
+Step 3: Concrete Command Classes
+Each command class sets a specific speed for the fan and stores the previous speed so that it can
+be reverted with undo().
+java
+Copy code
+// Command to set ceiling fan to high
+class CeilingFanHighCommand implements Command {
+private CeilingFan ceilingFan;
+private int prevSpeed;
+public CeilingFanHighCommand(CeilingFan ceilingFan) {
+this.ceilingFan = ceilingFan;
+}
+@Override
+public void execute() {
+prevSpeed = ceilingFan.getSpeed();
+ceilingFan.high();
+}
+@Override
+public void undo() {
+setPreviousSpeed();
+}
+private void setPreviousSpeed() {
+if (prevSpeed == CeilingFan.HIGH) ceilingFan.high();
+else if (prevSpeed == CeilingFan.MEDIUM) ceilingFan.medium();
+else if (prevSpeed == CeilingFan.LOW) ceilingFan.low();
+else ceilingFan.off();
+}
+}
+// Command to set ceiling fan to medium
+class CeilingFanMediumCommand implements Command {
+private CeilingFan ceilingFan;
+private int prevSpeed;
+public CeilingFanMediumCommand(CeilingFan ceilingFan) {
+this.ceilingFan = ceilingFan;
+}
+@Override
+public void execute() {
+prevSpeed = ceilingFan.getSpeed();
+ceilingFan.medium();
+}
+@Override
+public void undo() {
+setPreviousSpeed();
+}
+private void setPreviousSpeed() {
+if (prevSpeed == CeilingFan.HIGH) ceilingFan.high();
+else if (prevSpeed == CeilingFan.MEDIUM) ceilingFan.medium();
+else if (prevSpeed == CeilingFan.LOW) ceilingFan.low();
+else ceilingFan.off();
+}
+}
+// Command to set ceiling fan to low
+class CeilingFanLowCommand implements Command {
+private CeilingFan ceilingFan;
+private int prevSpeed;
+public CeilingFanLowCommand(CeilingFan ceilingFan) {
+this.ceilingFan = ceilingFan;
+}
+@Override
+public void execute() {
+prevSpeed = ceilingFan.getSpeed();
+ceilingFan.low();
+}
+@Override
+public void undo() {
+setPreviousSpeed();
+}
+private void setPreviousSpeed() {
+if (prevSpeed == CeilingFan.HIGH) ceilingFan.high();
+else if (prevSpeed == CeilingFan.MEDIUM) ceilingFan.medium();
+else if (prevSpeed == CeilingFan.LOW) ceilingFan.low();
+else ceilingFan.off();
+}
+}
+// Command to turn off the ceiling fan
+class CeilingFanOffCommand implements Command {
+private CeilingFan ceilingFan;
+private int prevSpeed;
+public CeilingFanOffCommand(CeilingFan ceilingFan) {
+this.ceilingFan = ceilingFan;
+}
+@Override
+public void execute() {
+prevSpeed = ceilingFan.getSpeed();
+ceilingFan.off();
+}
+@Override
+public void undo() {
+setPreviousSpeed();
+}
+private void setPreviousSpeed() {
+if (prevSpeed == CeilingFan.HIGH) ceilingFan.high();
+else if (prevSpeed == CeilingFan.MEDIUM) ceilingFan.medium();
+else if (prevSpeed == CeilingFan.LOW) ceilingFan.low();
+else ceilingFan.off();
+}
+}
+Step 4: Remote Control (Invoker) Class with Undo Functionality
+java
+Copy code
+// RemoteControl class to invoke commands
+class RemoteControl {
+private Command slot;
+private Command lastCommand;
+public void setCommand(Command command) {
+slot = command;
+}
+public void pressButton() {
+slot.execute();
+lastCommand = slot;
+}
+public void pressUndo() {
+if (lastCommand != null) {
+lastCommand.undo();
+}
+}
+}
+Step 5: Testing the Ceiling Fan with Undo Functionality
+java
+Copy code
+public class CeilingFanTest {
+public static void main(String[] args) {
+RemoteControl remote = new RemoteControl();
+CeilingFan ceilingFan = new CeilingFan();
+// Create commands for different speeds and off state
+Command ceilingFanHigh = new CeilingFanHighCommand(ceilingFan);
+Command ceilingFanMedium = new CeilingFanMediumCommand(ceilingFan);
+Command ceilingFanLow = new CeilingFanLowCommand(ceilingFan);
+Command ceilingFanOff = new CeilingFanOffCommand(ceilingFan);
+// Test turning fan to high and undoing
+remote.setCommand(ceilingFanHigh);
+remote.pressButton();
+remote.pressUndo();
+// Test turning fan to medium and undoing
+remote.setCommand(ceilingFanMedium);
+remote.pressButton();
+remote.pressUndo();
+// Test turning fan to low and undoing
+remote.setCommand(ceilingFanLow);
+remote.pressButton();
+remote.pressUndo();
+// Test turning fan off and undoing
+remote.setCommand(ceilingFanOff);
+remote.pressButton();
+remote.pressUndo();
+}
+}
+Explanation
+1. Command Interface: Each command has an execute and an undo method.
+2. Concrete Commands: Commands store the previous speed before executing a new one,
+allowing them to revert with undo().
+3. RemoteControl (Invoker): Tracks the last executed command and calls undo() on it
+when the undo button is pressed.
+4. Testing: This program will print each fan speed change, and when undo() is called, it
+will revert to the previous speed.
+Example Output
+vbnet
+Copy code
+Ceiling fan is on high
+Ceiling fan is off
+Ceiling fan is on medium
+Ceiling fan is off
+Ceiling fan is on low
+Ceiling fan is off
+Ceiling fan is off
+Ceiling fan is on low

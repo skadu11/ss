@@ -1,0 +1,81 @@
+Q.1) Write an AngularJS script to print details of bank (bank name, MICR code, IFC
+code, address etc.) in tabular form using ng-repeat
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Details</title>
+<script
+src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<style>
+table {
+width: 100%;
+border-collapse: collapse;
+margin: 20px 0;
+}
+th, td {
+padding: 8px 12px;
+text-align: left;
+border: 1px solid #ddd;
+}
+th {
+background-color: #f4f4f4;
+}
+</style>
+</head>
+<body ng-app="bankApp" ng-controller="bankController">
+<h2>Bank Details</h2>
+<table>
+<thead>
+<tr>
+<th>Bank Name</th>
+<th>MICR Code</th>
+<th>IFC Code</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr ng-repeat="bank in banks">
+<td>{{ bank.name }}</td>
+<td>{{ bank.micrCode }}</td>
+<td>{{ bank.ifcCode }}</td>
+<td>{{ bank.address }}</td>
+</tr>
+</tbody>
+</table>
+<script>
+// AngularJS application module
+var app = angular.module('bankApp', []);
+// Controller for the bank details
+app.controller('bankController', function($scope) {
+$scope.banks = [
+{
+name: 'State Bank of India',
+micrCode: '123456789',
+ifcCode: 'SBI123456',
+address: 'Mumbai, Maharashtra'
+},
+{
+name: 'HDFC Bank',
+micrCode: '987654321',
+ifcCode: 'HDFC987654',
+address: 'New Delhi, Delhi'
+},
+{
+name: 'ICICI Bank',
+micrCode: '112233445',
+ifcCode: 'ICICI112233',
+address: 'Chennai, Tamil Nadu'
+},
+{
+name: 'Axis Bank',
+micrCode: '556677889',
+ifcCode: 'AXIS556677',
+address: 'Bangalore, Karnataka'
+}
+];
+});
+</script>
+</body>
+</html>

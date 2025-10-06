@@ -1,0 +1,133 @@
+Q.2 Run some python programs on Pi like a) Light an LED through Python program b) Get input
+from two switches and switch on corresponding LEDs c) Flash an LED at a given on time and
+off time cycle, where the two times are taken from a file
+Setup:
+Before running these programs, ensure you have:
+ The GPIO library installed. You can install it using:
+bash
+Copy code
+sudo apt-get install python3-rpi.gpio
+ Proper connections for LEDs and switches. You can use a breadboard to connect the
+GPIO pins to LEDs and switches, ensuring you know which GPIO pins are connected to
+them.
+a) Light an LED Through Python Program
+This program will turn on an LED connected to a GPIO pin (e.g., GPIO17) when the program
+runs.
+python
+Copy code
+import RPi.GPIO as GPIO
+import time
+# Set up GPIO
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+# Set GPIO pin 17 as output (LED pin)
+LED_PIN = 17
+GPIO.setup(LED_PIN, GPIO.OUT)
+# Turn on the LED
+GPIO.output(LED_PIN, GPIO.HIGH)
+print("LED is ON")
+# Wait for 5 seconds
+time.sleep(5)
+# Turn off the LED
+GPIO.output(LED_PIN, GPIO.LOW)
+print("LED is OFF")
+# Clean up GPIO settings
+GPIO.cleanup()
+Explanation:
+ This program uses GPIO pin 17 to control the LED.
+ It turns the LED on for 5 seconds, then turns it off.
+ The GPIO.cleanup() ensures that the GPIO settings are cleared when the program ends.
+b) Get Input from Two Switches and Switch On Corresponding LEDs
+This program will read input from two switches and turn on the corresponding LEDs based on
+the state of the switches.
+python
+Copy code
+import RPi.GPIO as GPIO
+import time
+# Set up GPIO
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+# Define GPIO pins for switches and LEDs
+SWITCH1_PIN = 18
+SWITCH2_PIN = 23
+LED1_PIN = 17
+LED2_PIN = 24
+# Set up the switches as inputs and LEDs as outputs
+GPIO.setup(SWITCH1_PIN, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+GPIO.setup(SWITCH2_PIN, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+GPIO.setup(LED1_PIN, GPIO.OUT)
+GPIO.setup(LED2_PIN, GPIO.OUT)
+try:
+while True:
+# Read switch states
+switch1_state = GPIO.input(SWITCH1_PIN)
+switch2_state = GPIO.input(SWITCH2_PIN)
+# Control LEDs based on switch states
+if switch1_state == GPIO.LOW: # Button pressed (active low)
+GPIO.output(LED1_PIN, GPIO.HIGH)
+else:
+GPIO.output(LED1_PIN, GPIO.LOW)
+if switch2_state == GPIO.LOW:
+GPIO.output(LED2_PIN, GPIO.HIGH)
+else:
+GPIO.output(LED2_PIN, GPIO.LOW)
+time.sleep(0.1) # Debounce delay
+except KeyboardInterrupt:
+print("Program terminated")
+finally:
+# Clean up GPIO settings
+GPIO.cleanup()
+Explanation:
+ The program monitors two switches (connected to GPIO pins 18 and 23) and two LEDs
+(connected to GPIO pins 17 and 24).
+ If a switch is pressed (input is LOW), the corresponding LED will turn on. If the switch is
+not pressed (HIGH), the LED will turn off.
+ The program continues to monitor the switches in a loop, and a try-except block is used
+to cleanly handle the program termination (e.g., via Ctrl+C).
+c) Flash an LED at a Given On Time and Off Time Cycle, Where the Two Times
+Are Taken from a File
+This program will read on and off times from a file (e.g., times.txt) and flash an LED based on
+those times.
+Sample File (times.txt):
+Copy code
+2
+1
+This means the LED will stay on for 2 seconds and off for 1 second.
+python
+Copy code
+import RPi.GPIO as GPIO
+import time
+# Set up GPIO
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+# Set GPIO pin for the LED
+LED_PIN = 17
+GPIO.setup(LED_PIN, GPIO.OUT)
+# Read on and off times from a file
+try:
+with open('times.txt', 'r') as file:
+on_time = float(file.readline().strip()) # Read the 'on' time
+off_time = float(file.readline().strip()) # Read the 'off' time
+except FileNotFoundError:
+print("Error: times.txt file not found!")
+GPIO.cleanup()
+exit()
+# Flash the LED based on the times read from the file
+try:
+while True:
+GPIO.output(LED_PIN, GPIO.HIGH) # Turn on the LED
+print(f"LED ON for {on_time} seconds")
+time.sleep(on_time) # Wait for 'on' time
+GPIO.output(LED_PIN, GPIO.LOW) # Turn off the LED
+print(f"LED OFF for {off_time} seconds")
+time.sleep(off_time) # Wait for 'off' time
+except KeyboardInterrupt:
+print("Program terminated")
+finally:
+GPIO.cleanup()
+Explanation:
+ The program reads the on-time and off-time values from a file (times.txt).
+ It flashes the LED on for the specified on_time and off for the specified off_time in an
+infinite loop.
+ The try-except block ensures that the program can be stopped safely using Ctrl+C, and
+the GPIO pins are cleaned up afterward.

@@ -1,0 +1,52 @@
+Q.18) Create Angular application that print the name of students who got
+85% using filter and map method.
+Ans:
+<!DOCTYPE html>
+<html ng-app="studentApp">
+<head>
+<meta charset="UTF-8">
+<title>Students with 85%</title>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<style>
+body {
+font-family: Arial, sans-serif;
+padding: 30px;
+}
+h2 {
+color: #444;
+}
+ul {
+list-style-type: disc;
+margin-top: 10px;
+}
+</style>
+</head>
+<body ng-controller="StudentController">
+<h2>Students Who Scored 85%</h2>
+<ul>
+<li ng-repeat="name in highScorers">
+{{ name }}
+</li>
+</ul>
+<script>
+var app = angular.module('studentApp', []);
+app.controller('StudentController', function($scope) {
+var students = [
+{ name: 'Mansi Vikhe', percentage: 85 },
+{ name: 'Nidhane Vaishnavi', percentage: 78 },
+{ name: 'Shraddha Salave', percentage: 92 },
+{ name: 'Samiksha Thorat', percentage: 85 },
+{ name: 'Khule Eknath', percentage: 67 },
+{ name: 'Parvat Gayatri', percentage: 85 }
+];
+$scope.highScorers = students
+.filter(function(student) {
+return student.percentage === 85;
+})
+.map(function(student) {
+return student.name;
+});
+});
+</script>
+</body>
+</html>

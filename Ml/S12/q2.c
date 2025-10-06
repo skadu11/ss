@@ -1,0 +1,41 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import r2_score
+
+# Load dataset
+df = pd.read_csv("Salary_positions.csv")
+
+X = df[['Level']]
+y = df['Salary']
+
+# Simple Linear Regression
+linear_model = LinearRegression()
+linear_model.fit(X, y)
+y_pred_linear = linear_model.predict(X)
+r2_linear = r2_score(y, y_pred_linear)
+
+# Polynomial Regression (degree=2)
+poly = PolynomialFeatures(degree=2)
+X_poly = poly.fit_transform(X)
+poly_model = LinearRegression()
+poly_model.fit(X_poly, y)
+y_pred_poly = poly_model.predict(X_poly)
+r2_poly = r2_score(y, y_pred_poly)
+
+print(f"R² Score (Linear): {r2_linear}")
+print(f"R² Score (Polynomial): {r2_poly}")
+
+# Predict salaries for Level 11 & 12
+levels = [[11],[12]]
+linear_pred = linear_model.predict(levels)
+poly_pred = poly_model.predict(poly.transform(levels))
+
+print("\nPredicted Salaries (Linear):", linear_pred)
+print("Predicted Salaries (Polynomial):", poly_pred)
+
+# Determine better fitting
+if r2_poly > r2_linear:
+    print("\nPolynomial Regression fits better.")
+else:
+    print("\nSimple Linear Regression fits better.")
